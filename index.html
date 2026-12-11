@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>  
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/final_test/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!--
+    Uncomment the tag below to lay the app out underneath the parts of the
+    screen that the device obstructs, such as a display cutout, the rounded
+    corners of the screen, or a home indicator.
+
+    Without it, the browser keeps the app clear of them, and `SafeArea` and
+    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
+    screen, and it is up to the app to keep its own content out of the way,
+    which is what `SafeArea` is for.
+  -->
+  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="travel_wishlist_app">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>travel_wishlist_app</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- 카카오지도 SDK -->
+  <script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=12cc4f91a18f88e50ee2ed846377311c&autoload=false"></script>
+  <script>
+    var kakaoMap = null;
+    var kakaoMarkers = [];
+    var kakaoInfowindow = null;
+    var pendingMarkersJson = null;
+
+    function initKakaoMapIfNeeded() {
+      var container = document.getElementById('kakao-map');
+      if (!container) return false;
+      if (typeof kakao === 'undefined' || !kakao.maps) return false;
+
+      if (!kakaoMap) {
+        var options = {
+          center: new kakao.maps.LatLng(37.5665, 126.9780), // 기본 중심: 서울 시청
+          level: 7
+        };
+        kakaoMap = new kakao.maps.Map(container, options);
+        kakaoInfowindow = new kakao.maps.InfoWindow({ zIndex: 1 });
+      }
+      return true;
+    }
+
+    // 목록의 좌표 배열을 받아 마커 일괄 표시
+    window.updateKakaoMap = function(markersJson) {
+      pendingMarkersJson = markersJson;
+      if (typeof kakao === 'undefined' || !kakao.maps) return;
+
+      kakao.maps.load(function() {
+        if (!initKakaoMapIfNeeded()) {
+          setTimeout(function() { window.updateKakaoMap(pendingMarkersJson); }, 300);
+          return;
+        }
+
+        // 기존 마커 및 인포윈도우 초기화
+        for (var i = 0; i < kakaoMarkers.length; i++) {
+          kakaoMarkers[i].setMap(null);
+        }
+        kakaoMarkers = [];
+        if (kakaoInfowindow) kakaoInfowindow.close();
+
+        var items = JSON.parse(markersJson);
+        if (!items || items.length === 0) return;
+
+        var bounds = new kakao.maps.LatLngBounds();
+
+        items.forEach(function(item) {
+          var lat = parseFloat(item.lat);
+          var lng = parseFloat(item.lng);
+          if (isNaN(lat) || isNaN(lng) || lat === 0 || lng === 0) return;
+
+          var position = new kakao.maps.LatLng(lat, lng);
+          var marker = new kakao.maps.Marker({
+            map: kakaoMap,
+            position: position,
+            title: item.title
+          });
+
+          kakao.maps.event.addListener(marker, 'click', function() {
+            var content = '<div style="padding:6px 10px;font-size:13px;font-weight:bold;white-space:nowrap;">' + item.title + '</div>';
+            kakaoInfowindow.setContent(content);
+            kakaoInfowindow.open(kakaoMap, marker);
+          });
+
+          kakaoMarkers.push(marker);
+          bounds.extend(position);
+        });
+
+        if (kakaoMarkers.length > 0) {
+          kakaoMap.setBounds(bounds);
+        }
+      });
+    };
+
+    // 목록에서 특정 카드 클릭 시 해당 위치로 지도 이동
+    window.focusKakaoMarker = function(lat, lng, title) {
+      if (!kakaoMap || isNaN(lat) || isNaN(lng)) return;
+      var moveLatLon = new kakao.maps.LatLng(lat, lng);
+      kakaoMap.setLevel(4);
+      kakaoMap.panTo(moveLatLon);
+      if (kakaoInfowindow) {
+        kakaoInfowindow.setContent('<div style="padding:6px 10px;font-size:13px;font-weight:bold;white-space:nowrap;">' + title + '</div>');
+        kakaoInfowindow.setPosition(moveLatLon);
+        kakaoInfowindow.open(kakaoMap);
+      }
+    };
+  </script>
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
