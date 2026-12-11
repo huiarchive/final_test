@@ -2,6 +2,8 @@
 
 한국관광공사 국문 관광정보 서비스(TourAPI)와 카카오지도(Kakao Map), Firebase를 연동하여 지역별 관광지를 탐색하고 나만의 가고 싶은 여행지를 저장·관리할 수 있는 **Flutter Web** 애플리케이션입니다.
 
+> 🔗 **배포 페이지 (GitHub Pages):** https://huiarchive.github.io/final_test/
+
 ---
 
 ## ✨ 주요 기능
